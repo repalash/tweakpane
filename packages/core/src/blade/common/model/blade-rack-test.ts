@@ -280,6 +280,22 @@ describe(BladeRack.name, () => {
 		assert.strictEqual(rack.children.includes(bc), false);
 	});
 
+	it('should clear parent of disposed blade', () => {
+		const viewProps = ViewProps.create({});
+		const rack = new BladeRack({viewProps: viewProps});
+		const doc = createTestWindow().document;
+		const bc = createInputBindingController(doc);
+		const observers = () =>
+			(viewProps.globalDisabled.emitter as any).observers_.change?.length ?? 0;
+		const count = observers();
+		rack.add(bc);
+		assert.strictEqual(observers(), count + 1);
+
+		bc.viewProps.set('disposed', true);
+		assert.strictEqual(bc.parent, null);
+		assert.strictEqual(observers(), count);
+	});
+
 	it('should handle layout', () => {
 		const rack = new BladeRack({
 			viewProps: ViewProps.create({}),

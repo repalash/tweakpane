@@ -321,7 +321,8 @@ export class BladeRack {
 			return bc.viewProps.get('disposed');
 		});
 		disposedUcs.forEach((bc) => {
-			this.bcSet_.remove(bc);
+			// Also clears the parent of the blade, which stops listening to this rack's view props
+			this.remove(bc);
 		});
 	}
 

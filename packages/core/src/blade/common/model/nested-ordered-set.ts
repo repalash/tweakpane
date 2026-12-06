@@ -117,6 +117,12 @@ export class NestedOrderedSet<T> {
 
 	private onSubListAdd_(ev: NestedOrderedSetEvents<T>['add']) {
 		this.cache_.add(ev.item);
+		// The nested items of the added item, e.g. a folder that already has children
+		this.extract_(ev.item)
+			?.allItems()
+			.forEach((i) => {
+				this.cache_.add(i);
+			});
 		this.emitter.emit('add', {
 			index: ev.index,
 			item: ev.item,
@@ -127,6 +133,12 @@ export class NestedOrderedSet<T> {
 
 	private onSubListRemove_(ev: NestedOrderedSetEvents<T>['remove']) {
 		this.cache_.delete(ev.item);
+		// The nested items of the removed item: they leave this set with it
+		this.extract_(ev.item)
+			?.allItems()
+			.forEach((i) => {
+				this.cache_.delete(i);
+			});
 		this.emitter.emit('remove', {
 			index: ev.index,
 			item: ev.item,

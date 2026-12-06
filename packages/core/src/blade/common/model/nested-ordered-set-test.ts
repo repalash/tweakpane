@@ -210,4 +210,33 @@ describe(NestedOrderedSet.name, () => {
 			null,
 		);
 	});
+
+	it('should remove nested items of item removed from sub list', () => {
+		const s = new NestedOrderedSet(extractor);
+		const c0 = new ContainerItem('c0', new NestedOrderedSet(extractor));
+		const c1 = new ContainerItem('c1', new NestedOrderedSet(extractor));
+		const i = new Item('foo');
+		s.add(c0);
+		c0.subitems.add(c1);
+		c1.subitems.add(i);
+		assert.strictEqual(s.includes(i), true);
+
+		c0.subitems.remove(c1);
+		assert.strictEqual(s.includes(c1), false);
+		assert.strictEqual(s.includes(i), false);
+		assert.deepStrictEqual(s.allItems(), [c0]);
+	});
+
+	it('should add nested items of item added to sub list', () => {
+		const s = new NestedOrderedSet(extractor);
+		const c0 = new ContainerItem('c0', new NestedOrderedSet(extractor));
+		const c1 = new ContainerItem('c1', new NestedOrderedSet(extractor));
+		const i = new Item('foo');
+		c1.subitems.add(i);
+		s.add(c0);
+		c0.subitems.add(c1);
+
+		assert.strictEqual(s.includes(c1), true);
+		assert.strictEqual(s.includes(i), true);
+	});
 });
